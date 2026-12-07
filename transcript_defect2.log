@@ -1,0 +1,31 @@
+
+=============== КРОК 1. Внесення дефекту: range поза межами subnet ===============
+
+range 192.168.5.10 192.168.5.20;
+}
+
+підмережа оголошена як 10.0.0.0/8, а діапазон видачі — з 192.168.5.0/24
+
+=============== КРОК 2. Перевірка синтаксису ===============
+
+bad range, address 192.168.5.10 not in subnet 10.0.0.0 netmask 255.0.0.0
+If you think you have received this message due to a bug rather
+than a configuration issue please read the section on submitting
+bugs on either our web page at www.isc.org or in the README file
+before submitting a bug.  These pages explain the proper
+код повернення dhcpd -t: 1
+
+=============== КРОК 3. Спроба запустити сервер ===============
+
+bad range, address 192.168.5.10 not in subnet 10.0.0.0 netmask 255.0.0.0
+If you think you have received this message due to a bug rather
+than a configuration issue please read the section on submitting
+bugs on either our web page at www.isc.org or in the README file
+before submitting a bug.  These pages explain the proper
+process and the information we find helpful for debugging.
+код повернення dhcpd: 1
+dhcpd НЕ ЗАПУСТИВСЯ
+
+=============== КРОК 4. Відновлення робочої конфігурації ===============
+
+конфігурацію відновлено, синтаксис коректний

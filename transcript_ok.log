@@ -1,0 +1,98 @@
+
+=============== КРОК 1. Інтерфейс сервера у /etc/default/isc-dhcp-server ===============
+
+INTERFACESv4="veth-srv"
+
+=============== КРОК 2. Конфігурація /etc/dhcp/dhcpd.conf ===============
+
+default-lease-time 600;
+max-lease-time 7200;
+option subnet-mask 255.0.0.0;
+option broadcast-address 10.255.255.255;
+option routers 10.0.0.1;
+option domain-name-servers 192.168.252.1, 8.8.8.8;
+option domain-name "mydomain.example";
+
+subnet 10.0.0.0 netmask 255.0.0.0 {
+range 10.0.0.10 10.0.0.20;
+}
+
+=============== КРОК 3. Перевірка синтаксису конфігурації ===============
+
+For info, please visit https://www.isc.org/software/dhcp/
+Config file: /etc/dhcp/dhcpd.conf
+Database file: /var/lib/dhcp/dhcpd.leases
+PID file: /var/run/dhcpd.pid
+
+=============== КРОК 4. Підготовка файлу оренд ===============
+
+-rwxrwxrwx 1 root root 0 Dec  7 03:47 /var/lib/dhcp/dhcpd.leases
+
+=============== КРОК 5. Старт захоплення трафіку на veth-srv ===============
+
+tshark запущено
+
+=============== КРОК 6. Запуск DHCP-сервера ===============
+
+For info, please visit https://www.isc.org/software/dhcp/
+Config file: /etc/dhcp/dhcpd.conf
+Database file: /var/lib/dhcp/dhcpd.leases
+PID file: /var/run/dhcpd.pid
+Wrote 0 leases to leases file.
+Listening on LPF/veth-srv/9a:ec:b3:ff:f0:f4/10.0.0.0/8
+Sending on   LPF/veth-srv/9a:ec:b3:ff:f0:f4/10.0.0.0/8
+Sending on   Socket/fallback/fallback-net
+dhcpd працює, PID 13959
+
+=============== КРОК 7. Стан клієнта ДО отримання адреси ===============
+
+veth-cli@if4     UP             fe80::cdb:a7ff:fe2a:5b97/64 
+
+=============== КРОК 8. Запит адреси клієнтом ===============
+
+Sending on   Socket/fallback
+xid: warning: no netdev with useable HWADDR found for seed's uniqueness enforcement
+xid: rand init seed (0x6b692d45) built using gethostid
+DHCPDISCOVER on veth-cli to 255.255.255.255 port 67 interval 3 (xid=0x2a659264)
+DHCPOFFER of 10.0.0.10 from 10.0.0.1
+DHCPREQUEST for 10.0.0.10 on veth-cli to 255.255.255.255 port 67 (xid=0x6492652a)
+DHCPACK of 10.0.0.10 from 10.0.0.1 (xid=0x2a659264)
+Setting LLMNR support level "yes" for "3", but the global support level is "no".
+Failed to set LLMNR configuration: Link 3 not known
+Failed to set MulticastDNS configuration: Link 3 not known
+Failed to set domain configuration: Link 3 not known
+Failed to set DNS configuration: Link 3 not known
+can't create /tmp/pc2.leases: Permission denied
+bound to 10.0.0.10 -- renewal in 276 seconds.
+
+=============== КРОК 9. Стан клієнта ПІСЛЯ отримання адреси ===============
+
+veth-cli@if4     UP             10.0.0.10/8 fe80::cdb:a7ff:fe2a:5b97/64 
+--- маршрути ---
+default via 10.0.0.1 dev veth-cli 
+10.0.0.0/8 dev veth-cli proto kernel scope link src 10.0.0.10 
+
+=============== КРОК 10. Файл оренд на сервері ===============
+
+
+authoring-byte-order little-endian;
+
+server-duid "\000\001\000\0012\250\350\302\232\354\263\377\360\364";
+
+lease 10.0.0.10 {
+  starts 1 2026/12/07 03:47:17;
+  ends 1 2026/12/07 03:57:17;
+  cltt 1 2026/12/07 03:47:17;
+  binding state active;
+  next binding state free;
+  rewind binding state free;
+  hardware ethernet 0e:db:a7:2a:5b:97;
+  client-hostname "qa-lab";
+}
+
+=============== КРОК 11. Захоплений обмін ===============
+
+    1 0.000000000      0.0.0.0 → 255.255.255.255 DHCP 342 DHCP Discover - Transaction ID 0x2a659264
+    2 1.013029205     10.0.0.1 → 10.0.0.10    DHCP 344 DHCP Offer    - Transaction ID 0x2a659264
+    3 1.013296699      0.0.0.0 → 255.255.255.255 DHCP 342 DHCP Request  - Transaction ID 0x2a659264
+    4 1.018552341     10.0.0.1 → 10.0.0.10    DHCP 344 DHCP ACK      - Transaction ID 0x2a659264

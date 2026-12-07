@@ -1,0 +1,54 @@
+
+=============== КРОК 1. Внесення дефекту в /etc/dhcp/dhcpd.conf ===============
+
+було:  option routers 10.0.0.1;      (шлюз у підмережі 10.0.0.0/8)
+стало: option routers 192.168.99.1;  (адреса поза підмережею)
+
+5:option routers 192.168.99.1;
+
+=============== КРОК 2. Перевірка синтаксису — дефект НЕ виявляється ===============
+
+Config file: /etc/dhcp/dhcpd.conf
+код повернення dhcpd -t: 0  (0 = конфігурація синтаксично коректна)
+
+=============== КРОК 3. Старт захоплення і сервера ===============
+
+Listening on LPF/veth-srv/9a:ec:b3:ff:f0:f4/10.0.0.0/8
+Sending on   LPF/veth-srv/9a:ec:b3:ff:f0:f4/10.0.0.0/8
+dhcpd ЗАПУСТИВСЯ попри дефект (PID 14979)
+
+=============== КРОК 4. Клієнт запитує адресу ===============
+
+Internet Systems Consortium DHCP Client 4.4.3-P1
+DHCPDISCOVER on veth-cli to 255.255.255.255 port 67 interval 3 (xid=0x3d748449)
+DHCPOFFER of 10.0.0.10 from 10.0.0.1
+DHCPREQUEST for 10.0.0.10 on veth-cli to 255.255.255.255 port 67 (xid=0x4984743d)
+DHCPACK of 10.0.0.10 from 10.0.0.1 (xid=0x3d748449)
+bound to 10.0.0.10 -- renewal in 236 seconds.
+
+=============== КРОК 5. Результат на клієнті ===============
+
+--- адреса ---
+veth-cli@if4     UP             10.0.0.10/8 
+--- маршрути ---
+10.0.0.0/8 dev veth-cli proto kernel scope link src 10.0.0.10 
+
+маршрут за замовчуванням: ВІДСУТНІЙ
+
+=============== КРОК 6. Наслідок: зв'язок за межі підмережі ===============
+
+ping: connect: Network is unreachable
+код повернення ping: 2
+
+=============== КРОК 7. Що саме сервер надіслав у DHCP ACK ===============
+
+    1 0.000000000      0.0.0.0 → 255.255.255.255 DHCP 342 DHCP Discover - Transaction ID 0x3d748449
+    2 1.008867126     10.0.0.1 → 10.0.0.10    DHCP 344 DHCP Offer    - Transaction ID 0x3d748449
+    3 1.009040332      0.0.0.0 → 255.255.255.255 DHCP 342 DHCP Request  - Transaction ID 0x3d748449
+    4 1.014635553     10.0.0.1 → 10.0.0.10    DHCP 344 DHCP ACK      - Transaction ID 0x3d748449
+
+--- опція Router у DHCP ACK ---
+192.168.99.1
+
+--- для порівняння, робоча конфігурація ---
+10.0.0.1
